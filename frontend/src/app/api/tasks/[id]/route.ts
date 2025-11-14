@@ -19,11 +19,12 @@ function getBackendBase(): string {
   return val.replace(/\/+$/, "");
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(request: NextRequest, context: any) {
   try {
     const token = await getToken();
     const base = getBackendBase();
-    const { id } = await Promise.resolve(params);
+    const resolved = await Promise.resolve(context?.params);
+    const { id } = (resolved ?? {}) as { id?: string };
     const url = `${base}/api/tasks/${id}/`;
     const body = await request.json();
 
@@ -59,11 +60,12 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, context: any) {
   try {
     const token = await getToken();
     const base = getBackendBase();
-    const { id } = await Promise.resolve(params);
+    const resolved = await Promise.resolve(context?.params);
+    const { id } = (resolved ?? {}) as { id?: string };
     const url = `${base}/api/tasks/${id}/`;
 
     console.log("[Tasks API] DELETE request for ID:", id, "with token:", !!token);
@@ -96,11 +98,12 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
   }
 }
 
-export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, context: any) {
   try {
     const token = await getToken();
     const base = getBackendBase();
-    const { id } = await Promise.resolve(params);
+    const resolved = await Promise.resolve(context?.params);
+    const { id } = (resolved ?? {}) as { id?: string };
     const url = `${base}/api/tasks/${id}/mark_completed/`;
 
     console.log("[Tasks API] PATCH request for ID:", id, "with token:", !!token);

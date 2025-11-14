@@ -19,14 +19,14 @@ function getBackendBase(): string {
   return val.replace(/\/+$/, "");
 }
 
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PATCH(request: NextRequest, context: any) {
   try {
     const token = await getToken();
     const base = getBackendBase();
-    const { id } = await Promise.resolve(params);
+    // `context.params` can be a plain object or a promise depending on Next's internals.
+    // Coerce safely to an object and read `id`.
+    const resolved = await Promise.resolve(context?.params);
+    const { id } = (resolved ?? {}) as { id?: string };
     const url = `${base}/api/tasks/${id}/mark_completed/`;
 
     console.log("[Tasks Mark Completed API] PATCH request for ID:", id, "with token:", !!token);
